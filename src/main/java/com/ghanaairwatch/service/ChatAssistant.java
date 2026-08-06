@@ -3,12 +3,9 @@ package com.ghanaairwatch.service;
 import com.ghanaairwatch.dto.AirQualityResponse;
 import com.ghanaairwatch.dto.ChatResponse;
 import com.ghanaairwatch.dto.PredictionResponse;
-import com.ghanaairwatch.entity.AirQualityReading;
 import com.ghanaairwatch.entity.Location;
 import com.ghanaairwatch.repository.LocationRepository;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 // Rule-based "AI" chat assistant. It can't reason like a real LLM, but it
 // recognises common questions (jogging, masks, children, forecast, weather)
@@ -18,18 +15,15 @@ public class ChatAssistant {
 
     private final AirQualityService airQualityService;
     private final HistoryService historyService;
-    private final AqiPredictor predictor;
     private final HealthRiskCalculator bands;
     private final LocationRepository locationRepository;
 
     public ChatAssistant(AirQualityService airQualityService,
                          HistoryService historyService,
-                         AqiPredictor predictor,
                          HealthRiskCalculator bands,
                          LocationRepository locationRepository) {
         this.airQualityService = airQualityService;
         this.historyService = historyService;
-        this.predictor = predictor;
         this.bands = bands;
         this.locationRepository = locationRepository;
     }
@@ -118,10 +112,8 @@ public class ChatAssistant {
     }
 
     private String forecastReply(Location location, AirQualityResponse current) {
-        List<AirQualityReading> history = historyService.getHistory(location.getId(), 7);
-        PredictionResponse prediction = predictor.predict(history, current.aqi());
-        return "I can only forecast from stored history. "
-                + "Right now: AQI " + current.aqi() + ". Predicted: +1h = " + prediction.oneHour()
+        PredictionResponse prediction = airQualityService.fetchPrediction(location.getLat(), location.getLon());
+        return "Right now: AQI " + current.aqi() + ". Forecast: +1h = " + prediction.oneHour()
                 + ", +6h = " + prediction.sixHours() + ", tomorrow = " + prediction.tomorrow()
                 + ". " + prediction.note();
     }

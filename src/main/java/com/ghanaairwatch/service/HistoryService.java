@@ -13,8 +13,13 @@ import java.util.List;
 
 // Handles saving readings to the database and pulling back real history --
 // this is what replaces the frontend's randomly generated mock trend data.
+// Only one reading per location every 10 minutes is saved, so a dashboard
+// that polls every few seconds doesn't flood the history table with rows
+// (which also kept skewing the old AQI forecast).
 @Service
 public class HistoryService {
+
+    private static final long MIN_MS_BETWEEN_READINGS = 10 * 60 * 1000L;
 
     private final AirQualityReadingRepository readingRepository;
     private final LocationRepository locationRepository;
@@ -25,6 +30,11 @@ public class HistoryService {
     }
 
     public void recordReading(Location location, AirQualityResponse reading) {
+        AirQualityReading latest = readingRepository.findFirstByLocationIdOrderByRecordedAtDesc(location.getId());
+        if (latest != null && Instant.now().toEpochMilli() - latest.getRecordedAt().toEpochMilli() < MIN_MS_BETWEEN_READINGS) {
+            return;
+        }
+
         AirQualityReading entity = new AirQualityReading(
                 location,
                 reading.aqi(),

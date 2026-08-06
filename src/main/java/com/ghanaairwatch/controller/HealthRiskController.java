@@ -6,7 +6,7 @@ import com.ghanaairwatch.dto.HealthRiskResponse;
 import com.ghanaairwatch.entity.Location;
 import com.ghanaairwatch.repository.LocationRepository;
 import com.ghanaairwatch.service.AirQualityService;
-import com.ghanaairwatch.service.HealthRiskEngine;
+import com.ghanaairwatch.service.HealthRiskCalculator;
 import com.ghanaairwatch.service.HistoryService;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,16 +20,16 @@ public class HealthRiskController {
 
     private final AirQualityService airQualityService;
     private final HistoryService historyService;
-    private final HealthRiskEngine riskEngine;
+    private final HealthRiskCalculator healthRiskCalculator;
     private final LocationRepository locationRepository;
 
     public HealthRiskController(AirQualityService airQualityService,
                                 HistoryService historyService,
-                                HealthRiskEngine riskEngine,
+                                HealthRiskCalculator healthRiskCalculator,
                                 LocationRepository locationRepository) {
         this.airQualityService = airQualityService;
         this.historyService = historyService;
-        this.riskEngine = riskEngine;
+        this.healthRiskCalculator = healthRiskCalculator;
         this.locationRepository = locationRepository;
     }
 
@@ -41,6 +41,6 @@ public class HealthRiskController {
         AirQualityResponse reading = airQualityService.fetchCurrent(location.getLat(), location.getLon());
         historyService.recordReading(location, reading);
 
-        return riskEngine.analyze(reading.aqi(), profile);
+        return healthRiskCalculator.analyze(reading.aqi(), profile);
     }
 }

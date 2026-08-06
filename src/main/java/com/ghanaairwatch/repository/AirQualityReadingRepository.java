@@ -13,4 +13,8 @@ public interface AirQualityReadingRepository extends JpaRepository<AirQualityRea
     //  ordered oldest to newest" -- no SQL written by hand.
     List<AirQualityReading> findByLocationIdAndRecordedAtAfterOrderByRecordedAtAsc(
             Long locationId, Instant after);
+
+    // Used to skip duplicate rows: returns the single most recent reading for
+    // a location so we can tell whether a new one is redundant.
+    AirQualityReading findFirstByLocationIdOrderByRecordedAtDesc(Long locationId);
 }
