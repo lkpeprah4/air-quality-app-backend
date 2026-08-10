@@ -9,18 +9,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-// The Health Risk Calculator. It has two jobs:
-//
-//  1. Quick health analytics (GET /api/health-analytics) that turn a raw AQI
-//     number into a colour band and a short, profile-tailored message. Also
-//     reused by chat, alerts and the heatmap via levelFor()/colorFor().
-//
-//  2. The full Health Risk Engine (POST /api/health-risk and
-//     /api/health-score): today's AQI plus the user's personal details (age,
-//     asthma, heart disease, pregnancy, outdoor activity, smoking) become a
-//     0-100 risk score, a Low/Moderate/High/Very High verdict, a dynamically
-//     built advice list and a "Based on: ..." summary of which personal
-//     factors applied.
 @Service
 public class HealthRiskCalculator {
 
@@ -122,11 +110,11 @@ public class HealthRiskCalculator {
         boolean triggered = false;
 
         if (riskScore >= 50) {
-            advice.add("Avoid strenuous outdoor activity and rest indoors.");
+            advice.add("Avoid excessive outdoor activity and rest indoors.");
             triggered = true;
         }
         if (p != null && "current".equals(p.smoking())) {
-            advice.add("Smoking worsens the effects of air pollution — consider quitting.");
+            advice.add("Smoking worsens the effects of air pollution ,Quit smoking .");
             triggered = true;
         }
         if (aqi > 100) {
