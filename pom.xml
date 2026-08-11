@@ -34,13 +34,12 @@
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
 
-        <!-- H2: a file-based database that needs no separate install.
-             Good for learning and local dev; swap for PostgreSQL later. -->
-        <dependency>
-            <groupId>com.h2database</groupId>
-            <artifactId>h2</artifactId>
-            <scope>runtime</scope>
-        </dependency>
+      <!-- PostgreSQL database -->
+<dependency>
+    <groupId>org.postgresql</groupId>
+    <artifactId>postgresql</artifactId>
+    <scope>runtime</scope>
+</dependency>
 
         <!-- Request validation (e.g. valid lat/lon, required fields) -->
         <dependency>
